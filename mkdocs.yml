@@ -1,0 +1,115 @@
+site_name: pytest-freeze
+site_description: "Pytest plugin for intuitive freeze tests."
+site_url: https://pytest-freeze.readthedocs.io/en/latest/
+theme:
+  name: material
+  palette:
+    # Palette toggle for automatic mode
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    # Palette toggle for light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Palette toggle for dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+  features:
+    - content.action.edit
+    - search.suggest
+    - search.highlight
+    - content.code.annotate
+    - content.code.copy
+    - navigation.tabs
+    - navigation.indexes
+  icon:
+    repo: fontawesome/brands/github-alt
+    edit: material/pencil
+repo_name: quantco/pytest-freeze
+repo_url: https://github.com/quantco/pytest-freeze
+edit_uri: edit/main/docs/
+plugins:
+  - search
+  - autorefs
+  - mkdocstrings:
+      handlers:
+        python:
+          inventories:
+            - https://docs.python.org/3/objects.inv
+            - https://docs.pytest.org/en/stable/objects.inv
+            - https://docs.pola.rs/api/python/stable/objects.inv
+          # https://mkdocstrings.github.io/python
+          paths: [.]
+          options:
+            filters:
+              - "!^_" # Disable all single underscore methods ("protected")
+              - "^__init__$"
+            extensions:
+              - griffe_inherited_docstrings:
+                  merge: true
+            allow_inspection: true
+            show_if_no_docstring: false
+            show_signature_annotations: true
+            show_signature: true
+            show_symbol_type_heading: true
+            show_root_heading: true
+            docstring_style: google
+            docstring_section_style: table
+            separate_signature: true
+            merge_init_into_class: true
+            inherited_members: true
+            members_order: source
+
+nav:
+  - Welcome: index.md
+  - Getting Started:
+      - Installation: guides/installation.md
+      - Concepts: guides/concepts.md
+  - User Guide:
+      - Writing Freeze Tests: guides/writing-tests.md
+      - Updating Assets: guides/updating-assets.md
+      - Investigating Failures: guides/investigating-failures.md
+      - Freeze Tests in CI: guides/ci.md
+      - Contexts and Asset Storage: guides/contexts.md
+      - Comparators: guides/comparators.md
+      - Test Dependencies: guides/dependencies.md
+  - Reference:
+      - Plugin: reference/plugin.md
+      - CLI: reference/cli.md
+      - Python API:
+          - reference/api/index.md
+          - Assertions: reference/api/assertion.md
+          - Configuration: reference/api/configuration.md
+          - Contexts: reference/api/contexts.md
+          - Asset Storage: reference/api/storage.md
+          - Comparators: reference/api/comparators.md
+          - Failure Information: reference/api/failure-info.md
+          - Hooks: reference/api/hooks.md
+          - Asset Inspection: reference/api/assets.md
+  - Release Notes: https://github.com/Quantco/pytest-freeze/releases
+  - Migration Guides:
+      - v0.6.0: migration-guide-v0.6.0.md
+      - v0.5.0: migration-guide-v0.5.0.md
+      - v0.3.0: migration-guide-v0.3.0.md
+      - v0.2.0: migration-guide-v0.2.0.md
+  - About:
+      - Development: development.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
