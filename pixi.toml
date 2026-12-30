@@ -1,0 +1,146 @@
+[workspace]
+name = "pytest-freeze"
+channels = ["conda-forge"]
+exclude-newer = "7d"
+platforms = ["osx-arm64", "osx-64", "linux-64", "linux-aarch64", "win-64"]
+preview = ["pixi-build"]
+
+[package]
+name = "pytest-freeze"
+
+[package.build.backend]
+name = "pixi-build-python"
+version = "*"
+
+[package.host-dependencies]
+python = ">=3.11"
+hatchling = "*"
+uv = "*"
+
+[package.run-dependencies]
+pytest = ">=8.4"
+python = ">=3.11"
+universal_pathlib = "*"
+
+[tasks]
+# The CLI reference is generated from the typer app. A pre-commit hook keeps it up to date.
+docs-cli = "python -m typer pytest_freeze.cli utils docs --name pytest-freeze --title 'CLI Reference' --output docs/reference/cli.md"
+
+[dependencies]
+pytest-freeze = { path = "." }
+git = "*"
+
+# Optional dependencies of the `pytest-freeze` CLI, installed via the `cli` extra.
+[feature.cli.dependencies]
+tqdm = "*"
+typer = ">=0.16,<1"
+
+# Optional dependencies that enable the dataframe comparators and the `compare` CLI.
+# pytest-freeze must work without these installed, so they are kept out of the base
+# dependencies and only included in environments that opt into the `optional` feature.
+[feature.optional.dependencies]
+dataframely = ">=3,<4"
+diffly = ">=1.6.0,<2"
+pydantic = ">=2,<3"
+
+[feature.docs.dependencies]
+mkdocstrings = "*"
+mkdocstrings-python = "*"
+griffe-inherited-docstrings = "*"
+zensical = "*"
+
+[feature.docs.tasks]
+docs = "zensical serve"
+docs-build = "zensical build --strict"
+readthedocs = { cmd = "rm -rf $READTHEDOCS_OUTPUT/html && cp -r site $READTHEDOCS_OUTPUT/html", depends-on = "docs-build" }
+
+[feature.test.dependencies]
+boto3 = "*"
+coverage = "*"
+git-lfs = "*"
+moto = "*"
+mypy = "*"
+pytest-cov = "*"
+s3fs = ">=2025.9"
+types-tqdm = "*"
+
+[feature.test.tasks]
+test = "pytest"
+test-coverage = "coverage run --source pytest_freeze -m pytest && coverage report --show-missing && coverage xml"
+# Run only the tests that do not require any optional dependency (polars,
+# dataframely, diffly, pydantic). Used by the `minimal-*` environments, which do not
+# install those dependencies. Any test file containing at least one test that needs an
+# optional dependency is ignored here in its entirety.
+test-minimal = """pytest \
+  --ignore=tests/cli/compare \
+  --ignore=tests/comparators/test_collection.py \
+  --ignore=tests/comparators/test_composite.py \
+  --ignore=tests/comparators/test_failure_info.py \
+  --ignore=tests/comparators/test_nested.py \
+  --ignore=tests/comparators/test_polars.py \
+  --ignore=tests/comparators/test_pydantic.py \
+  --ignore=tests/contexts/test_in_repo_composite.py \
+  --ignore=tests/contexts/test_local_composite.py \
+  --ignore=tests/contexts/test_s3_composite.py \
+  --ignore=tests/typing/test_assert_freeze_pydantic.py \
+  --ignore=tests/typing/test_load_polars_asset.py"""
+
+[feature.build.dependencies]
+python = "*"
+hatchling = "*"
+python-build = "*"
+twine = ">=6"
+
+[feature.build.tasks]
+build-wheel = "python -m build --no-isolation ."
+check-wheel = "twine check dist/*"
+
+[feature.lint.dependencies]
+addlicense = "*"
+docformatter = "!=1.7.8"
+identify = ">=2"
+lefthook = "*"
+pre-commit-hooks = "*"
+ruff = "*"
+rumdl = "*"
+tombi = "*"
+typos = "*"
+yamlfmt = "*"
+zizmor = "*"
+
+[feature.lint.tasks]
+pre-commit-install = "lefthook install"
+lint = "lefthook run pre-commit --all-files"
+
+[feature.py311.dependencies]
+python = "3.11.*"
+
+[feature.py312.dependencies]
+python = "3.12.*"
+
+[feature.py313.dependencies]
+python = "3.13.*"
+
+[feature.py314.dependencies]
+python = "3.14.*"
+
+[feature.py315.dependencies]
+python = "3.15.*"
+
+[environments]
+default = ["test", "build", "lint", "cli", "optional"]
+default-py311 = ["lint", "py311", "test", "cli", "optional"]
+py311 = ["py311", "test", "cli", "optional"]
+py312 = ["py312", "test", "cli", "optional"]
+py313 = ["py313", "test", "cli", "optional"]
+py314 = ["py314", "test", "cli", "optional"]
+py315 = ["py315", "test", "cli", "optional"]
+docs = ["docs", "cli", "optional"]
+
+# Environments without the optional dataframe dependencies, used to verify that
+# pytest-freeze and its CLI work when the dataframe comparators are unavailable.
+minimal-py311 = ["py311", "test", "cli"]
+minimal-py312 = ["py312", "test", "cli"]
+minimal-py313 = ["py313", "test", "cli"]
+minimal-py314 = ["py314", "test", "cli"]
+minimal-py315 = ["py315", "test", "cli"]
